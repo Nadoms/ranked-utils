@@ -2,7 +2,9 @@ import time
 from datetime import timedelta, datetime
 import asyncio
 
-from . import api, constants, word
+import numpy as np
+
+from . import api, constants, insight, word
 
 
 def get_matches(name, season, decays, limit=None):
@@ -80,6 +82,15 @@ def get_avg_completion(response, season_or_total):
 
     avg_completion = round(completion_time / completions)
     return avg_completion
+
+
+def get_mdn_completion(uuid, matches):
+    completion_times = [
+        match["result"]["time"]
+        for match in matches
+        if insight.get_match_completion(uuid, match) is not None
+    ]
+    return round(np.median(completion_times))
 
 
 async def get_detailed_matches(player_response, season, min_comps, limit):
